@@ -44,7 +44,7 @@ Steps and cfg stay where you set them. Klein builds are often few steps at cfg 1
 
 Set process type to **Flux视觉**.
 
-![Up to three references](images/wire-refs.jpg)
+![Flux 2 references: one CLIP plus three images, process type Flux视觉](images/wire-flux-vision.jpg)
 
 1. Connect at least `image`, then `image2` and `image3` if you have them.
 2. Each image is scaled to about 1024², aligned to 16, and VAE-encoded onto the conditioning.

@@ -49,7 +49,7 @@ The node cannot tell a Turbo file from a base file. At cfg 1 the negative prompt
 
 Set process type to **Qwen2.1视觉**.
 
-![Up to three references](images/wire-refs.jpg)
+![2.1 references: 图像, 图像2, 图像3, process type Qwen2.1视觉, size follows the first image](images/wire-qwen21-vision.jpg)
 
 1. Connect at least `image`. Optional second and third images go to `image2` and `image3`.
 2. No image at all is an error.

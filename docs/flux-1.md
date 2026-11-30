@@ -59,7 +59,7 @@ The node does not change your step count when it recognizes Schnell. It only dis
 
 Set process type to **Flux视觉**.
 
-![Up to three references](images/wire-refs.jpg)
+![Flux.1 references: both text encoders plus three images, process type Flux视觉](images/wire-flux1-vision.jpg)
 
 1. Same two CLIP files, model, and VAE.
 2. Connect at least `image`. Optional `image2` and `image3`.

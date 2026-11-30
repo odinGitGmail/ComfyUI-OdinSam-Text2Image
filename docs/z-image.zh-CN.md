@@ -53,7 +53,7 @@ Base 和 Turbo 在节点里是同一家。差别只在你自己设的步数和 c
 
 处理类型改成 **ZImage视觉**。
 
-![最多三张参考图](images/wire-refs.jpg)
+![Z-Image 参考图：三张图和可选的 CLIP视觉编码器，处理类型是 ZImage视觉](images/wire-zimage-vision.jpg)
 
 1. 至少接 `image`。第二、第三张接 `image2`、`image3`。
 2. CLIP 视觉编码器是可选的。有就接到 `image_encoder`，没有就空着。有 KIT 时，只有这个处理类型会露出图像口和这个编码器口。

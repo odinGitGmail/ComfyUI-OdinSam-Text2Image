@@ -60,7 +60,7 @@
 
 处理类型改成 **Qwen视觉**。
 
-![参考图接线。一代只用最上面的图像口](images/wire-refs.jpg)
+![一代参考图：只接图像，处理类型是 Qwen视觉](images/wire-qwen-vision.jpg)
 
 1. 文生图的模型、VAE、CLIP 照旧。
 2. 用「加载图像」载入一张图，接到 `image`。

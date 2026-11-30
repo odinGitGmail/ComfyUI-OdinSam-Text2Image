@@ -47,7 +47,7 @@ The node does not detect Base versus Turbo and will not edit these values.
 
 Set process type to **ZImage视觉**.
 
-![Up to three references](images/wire-refs.jpg)
+![Z-Image references: three images plus optional CLIP视觉编码器, process type ZImage视觉](images/wire-zimage-vision.jpg)
 
 1. Connect at least `image`. Optional `image2` and `image3`.
 2. A CLIP vision model is optional on `image_encoder`. With KIT that input appears only for this process type.

@@ -67,7 +67,7 @@ CLIP 类型下拉不用改。节点会按 Flux.1 的方式加载这两个文件�
 
 处理类型改成 **Flux视觉**。
 
-![最多三张参考图](images/wire-refs.jpg)
+![Flux.1 参考图：两个文本编码器加三张图，处理类型是 Flux视觉](images/wire-flux1-vision.jpg)
 
 1. 两个 CLIP、模型、VAE 与文生图相同。
 2. 至少接 `image`。另外两张用 `image2`、`image3`。

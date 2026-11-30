@@ -46,7 +46,7 @@ Flux 2 的文本编码器是下面三类之一，选你的模型实际搭配的�
 
 处理类型改成 **Flux视觉**。
 
-![最多三张参考图](images/wire-refs.jpg)
+![Flux 2 参考图：一个 CLIP 加三张图，处理类型是 Flux视觉](images/wire-flux-vision.jpg)
 
 1. 至少接 `image`，另两张用 `image2`、`image3`。
 2. 每张图缩到大约 1024²，边长按 16 对齐，再经 VAE 挂到条件上。

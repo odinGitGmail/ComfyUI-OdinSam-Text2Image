@@ -58,7 +58,7 @@ The node will not change steps or cfg when this model is connected.
 
 Set process type to **Qwen视觉**.
 
-![Reference wiring. This model uses only the first image input](images/wire-refs.jpg)
+![Generation 1 reference: only 图像, process type Qwen视觉](images/wire-qwen-vision.jpg)
 
 1. Keep the same model, VAE, and CLIP.
 2. Load one image into `image`.
