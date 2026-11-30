@@ -13,7 +13,7 @@
   </p>
   <p>
     Integrated <b>ComfyUI text-to-image</b> node: loads CLIP internally,
-    supports text / Qwen-vision / Z-Image-vision conditioning,
+    supports text / Qwen-vision / Z-Image-vision / Flux-vision conditioning,
     takes external <code>MODEL</code> + <code>VAE</code>, outputs <code>IMAGE</code> for preview.
   </p>
   <p>
@@ -30,12 +30,14 @@
 ## Features
 
 - Internal CLIP: `clip_name` + `clip_type`
-- Process: `文本` (default) / `Qwen视觉` / `ZImage视觉` / `Flux视觉` (Flux not implemented — use external conditioning)
-- Optional `image` / `image2` / `image3` / `image_encoder` (`CLIP_VISION`)
-- Z-Image T2I: `lumina2` + text + `sd3_qwen`; **AuraFlow stays external**
+- Process: `文本` (default) / `Qwen视觉` / `Qwen2.1视觉` / `ZImage视觉` / `Flux视觉`
+- Optional `image` / `image2` / `image3` / `image_encoder` (`CLIP_VISION`; used by Z-Image vision). `Flux视觉` uses up to three images
+- Z-Image T2I uses text. Pixel-space Z-Image uses the same text path and returns the sample as an image, without a VAE. **AuraFlow stays external**
+- Qwen Image 2.1 T2I: a Qwen3-VL-8B file. `Qwen2.1视觉` sizes the empty latent from the first reference image
+- Flux.1 needs a second text encoder (roles come from weights, not filenames). Flux 2 / 3 stay single-file. `Flux视觉` attaches up to three VAE references; canvas size stays the panel width and height
 - Optional external `CONDITIONING` bypasses internal encode per side
 - KSampler-Advanced-like params (defaults: 4 steps, cfg 1, euler, simple)
-- Latent: `sd3_qwen` (16-ch, default) or `sd` (4-ch)
+- Latent follows the connected model via the support table (Qwen / Z-Image / Flux.1: 16-ch ÷8; Qwen Image 2.1: 64-ch ÷16; Flux 2 / 3: 128-ch ÷16; pixel-space Z-Image: 3-ch at full resolution). The old dropdown remains so saved workflows keep their widget order.
 - Output: `IMAGE`
 - Optional **OdinSamKit** UI: sections, labels, visibility
 

@@ -12,7 +12,7 @@
     <a href="README.zh-CN.md">中文</a>
   </p>
   <p>
-    ComfyUI <b>文生图整合节点</b>：内部加载 CLIP，支持文本 / Qwen 视觉 / Z-Image 视觉编码，
+    ComfyUI <b>文生图整合节点</b>：内部加载 CLIP，支持文本 / Qwen / Z-Image / Flux 视觉编码，
     外接 <code>MODEL</code> + <code>VAE</code>，输出 <code>IMAGE</code>（接预览即可）。
   </p>
   <p>
@@ -31,13 +31,15 @@
 | 能力 | 说明 |
 |------|------|
 | 内部 CLIP | `clip_name` + `clip_type`（对齐官方加载 CLIP） |
-| 处理类型 | `文本`（默认）/ `Qwen视觉` / `ZImage视觉` / `Flux视觉`（尚未内置，请外接条件） |
+| 处理类型 | `文本`（默认）/ `Qwen视觉` / `Qwen2.1视觉` / `ZImage视觉` / `Flux视觉` |
 | 提示词 | 正向 / 负向；可外接字符串 |
-| 图像口 | 可选；`Qwen视觉` 至少 `image`；`ZImage视觉` 最多 `image`/`image2`/`image3`，可选 `CLIP_VISION` |
-| Z-Image 文生图 | `clip_type=lumina2` + 处理类型`文本` + `sd3_qwen`；**AuraFlow 请外接**后再接入 `model` |
+| 图像口 | `Qwen视觉` 只显示 `image`；`Qwen2.1视觉` 与 `Flux视觉` 显示三张图；`ZImage视觉` 再加 `CLIP_VISION`。需安装 OdinSamKit 才按类型显隐 |
+| Z-Image 文生图 | 处理类型`文本`。像素空间同一套文本编码，采样结果直接当图像，不经过 VAE。**AuraFlow 请外接**后再接入 `model` |
+| Qwen Image 2.1 | 文生图：CLIP 文件用 Qwen3-VL-8B，处理类型「文本」。参考图用 `Qwen2.1视觉`，空 Latent 跟第一张图 |
+| Flux | Flux.1 要再选第二文本编码器（按权重识别，不看文件名）。Flux 2 / 3 仍是单个 CLIP。参考图用「Flux视觉」，最多三张，出图尺寸用面板宽高 |
 | 外接条件 | `positive_conditioning` / `negative_conditioning` 接上则跳过对应内部编码 |
 | 采样 | KSampler Advanced 同类参数；默认 4 步 / cfg 1 / euler / simple |
-| Latent | `sd3_qwen`（16 通道，默认）或 `sd`（4 通道） |
+| Latent | 按底模支持表决定，不手选。Qwen 一代 / Z-Image / Flux.1 为 16 通道 ÷8；Qwen 2.1 为 64 通道 ÷16；Flux 2 / 3 为 128 通道 ÷16；Z-Image 像素空间为 3 通道、与画面同尺寸。下拉仍保留，避免旧工作流错位 |
 | 输出 | `图像` → 预览节点 |
 | OdinSamKit | 可选：分区折叠、中文标签、接线口显隐 |
 
@@ -77,7 +79,7 @@ git clone <OdinSamKit 地址> OdinSamKit
 节点输出 图像 → [预览图像]
 ```
 
-Qwen 文生图请使用匹配的 UNet / VAE，并将 `clip_type` 设为 `qwen_image`，`latent_kind` 用 `sd3_qwen`。
+Qwen Image 一代文生图请使用匹配的 UNet / VAE，`clip_type=qwen_image`，`latent_kind=sd3_qwen`。2.1 同样用 `clip_type=qwen_image`，但 CLIP 文件须是 Qwen3-VL-8B，`latent_kind=qwen_image_2_1`，并换 2.1 的 VAE。
 
 ## 许可证
 

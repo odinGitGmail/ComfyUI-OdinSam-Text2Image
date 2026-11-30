@@ -9,13 +9,21 @@ from ..encoding.clip_load import list_clip_names, list_clip_types, load_clip
 from ..encoding.condition import (
     PROCESS_TYPES,
     PROCESS_TEXT,
-    build_conditioning,
+)
+from ..encoding.checks import check_conditioning, check_vae
+from ..encoding.families import (
+    FAMILIES,
+    encode_text_pair,
+    finish_conditioning,
+    kit_visibility,
+    resolve_family,
 )
 from ..sampling.pipeline import (
     LATENT_KINDS,
     WIDTH_SPEC,
     HEIGHT_SPEC,
     empty_latent,
+    pixels_from_latent,
     sample_advanced,
     vae_decode,
 )
@@ -28,6 +36,7 @@ _KIT_CONFIG = {
     # OdinSamKit 最低 >= 0.2.0：界面显示名（不影响内部 name / 连线）
     "labels": {
         "clip_name": "加载CLIP",
+        "clip_name2": "第二文本编码器",
         "clip_type": "加载CLIP类型",
         "process_type": "处理类型",
         "positive": "正向提示词",
@@ -58,7 +67,7 @@ _KIT_CONFIG = {
         {
             "id": "clip",
             "title": "CLIP",
-            "widgets": ["clip_name", "clip_type", "process_type"],
+            "widgets": ["clip_name", "clip_name2", "clip_type", "process_type"],
             "inputs": ["image_encoder"],
             "defaultCollapsed": False,
         },
@@ -91,14 +100,7 @@ _KIT_CONFIG = {
             "defaultCollapsed": False,
         },
     ],
-    "visibility": [
-        {
-            "watch": "process_type",
-            "notEquals": [PROCESS_TEXT],
-            "showInputs": ["image", "image2", "image3", "image_encoder"],
-            "showWidgets": [],
-        }
-    ],
+    "visibility": kit_visibility(),
 }
 
 
@@ -110,8 +112,11 @@ class Text2ImageIntegrated:
     RETURN_NAMES = ("图像",)
     FUNCTION = "generate"
     DESCRIPTION = embed_kit_config(
-        "OdinSam Text2Image：内部 CLIP + 文本/Qwen视觉/ZImage视觉编码 + 采样解码。"
-        "Z-Image 文生图请用 clip_type=lumina2；AuraFlow 请外接后接入 model。"
+        "OdinSam Text2Image：内部 CLIP + 文本/Qwen视觉/Qwen2.1视觉/ZImage视觉/Flux视觉编码 + 采样解码。"
+        "空 Latent 的通道数、下采样和 CLIP 类型按底模支持表决定，这两个下拉不再生效。"
+        "Qwen2.1视觉的出图尺寸跟第一张参考图，大约缩到 1024 边长。"
+        "Flux.1 需要两个文本编码器（第二项只在这一家使用）。Flux视觉最多三张参考图，出图尺寸仍用面板宽高。"
+        "目前支持 Qwen Image、Qwen Image 2.1、Z-Image、Z-Image 像素空间、Flux.1、Flux 2、Flux 3。AuraFlow 请外接后接入 model。"
         "可选安装 OdinSamKit（最低>=0.2.0）获得分区折叠、中文标签与接线口显隐。"
         "外接正面/负面 CONDITIONING 时跳过对应内部编码。",
         _KIT_CONFIG,
@@ -174,6 +179,7 @@ class Text2ImageIntegrated:
                 "image_encoder": ("CLIP_VISION",),
                 "positive_conditioning": ("CONDITIONING",),
                 "negative_conditioning": ("CONDITIONING",),
+                "clip_name2": (clip_names,),
             },
         }
 
@@ -205,37 +211,70 @@ class Text2ImageIntegrated:
         image_encoder=None,
         positive_conditioning=None,
         negative_conditioning=None,
+        clip_name2=None,
     ):
+        family = resolve_family(model)
+        if family is None:
+            supported = "、".join(item.title for item in FAMILIES if item.supported)
+            raise RuntimeError(f"当前底模不在支持列表中。目前支持：{supported}。")
+        if not family.supported:
+            raise RuntimeError(family.unsupported_message)
+        if not family.pixel_output:
+            check_vae(vae, family)
+
         # 两侧都已外接条件时，不必加载 CLIP（省显存）
+        # clip_type / latent_kind 保留给旧工作流；实际以支持表里这一家为准
         need_clip = positive_conditioning is None or negative_conditioning is None
-        clip = load_clip(clip_name, clip_type) if need_clip else None
+        extra_names = (clip_name2 or "",) if family.clip_count > 1 else ()
+        clip = load_clip(clip_name, family.clip_type, extra_names=extra_names) if need_clip else None
+        del clip_type, latent_kind
 
-        pos = build_conditioning(
-            process_type=process_type,
-            clip=clip,
-            prompt=positive,
-            image=image,
-            image2=image2,
-            image3=image3,
-            image_encoder=image_encoder,
-            vae=vae,
-            external_cond=positive_conditioning,
-            side_label="正面条件",
-        )
-        neg = build_conditioning(
-            process_type=process_type,
-            clip=clip,
-            prompt=negative,
-            image=image,
-            image2=image2,
-            image3=image3,
-            image_encoder=image_encoder,
-            vae=vae,
-            external_cond=negative_conditioning,
-            side_label="负面条件",
-        )
+        if not need_clip or process_type == PROCESS_TEXT:
+            pos, neg = encode_text_pair(
+                clip,
+                positive,
+                negative,
+                positive_conditioning,
+                negative_conditioning,
+            )
+            latent_w, latent_h = width, height
+        elif process_type == family.vision_process:
+            if family.encode_vision is None:
+                raise RuntimeError(family.vision_message or "该底模的参考图编码尚未内置。")
+            pos, neg, latent_w, latent_h = family.encode_vision(
+                clip,
+                positive,
+                negative,
+                image,
+                image2,
+                image3,
+                image_encoder,
+                vae,
+                positive_conditioning,
+                negative_conditioning,
+            )
+            if latent_w is None:
+                latent_w, latent_h = width, height
+        else:
+            allowed = "「文本」"
+            if family.vision_process:
+                allowed += f"或「{family.vision_process}」"
+            raise RuntimeError(
+                f"底模 {family.title} 不支持处理类型「{process_type}」。请改用{allowed}。"
+            )
 
-        latent = empty_latent(width, height, batch_size, latent_kind)
+        pos = finish_conditioning(family, pos, positive_conditioning)
+        neg = finish_conditioning(family, neg, negative_conditioning)
+        check_conditioning(model, pos, "正面条件", family)
+        check_conditioning(model, neg, "负面条件", family)
+
+        latent = empty_latent(
+            latent_w,
+            latent_h,
+            batch_size,
+            channels=family.channels,
+            spatial_ratio=family.spatial_ratio,
+        )
         (sampled,) = sample_advanced(
             model,
             add_noise=add_noise,
@@ -251,7 +290,7 @@ class Text2ImageIntegrated:
             end_at_step=end_at_step,
             return_with_leftover_noise=return_with_leftover_noise,
         )
-        image_out = vae_decode(vae, sampled)
+        image_out = pixels_from_latent(sampled) if family.pixel_output else vae_decode(vae, sampled)
         return (image_out,)
 
 
