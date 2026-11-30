@@ -10,7 +10,7 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/odinsam/Text2Image"
+Repository = "https://github.com/odinGitGmail/ComfyUI-OdinSam-Text2Image"
 
 [tool.comfy]
 PublisherId = "odinsam-cn"

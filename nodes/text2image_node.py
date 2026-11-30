@@ -256,9 +256,9 @@ class Text2ImageIntegrated:
 
 
 NODE_CLASS_MAPPINGS = {
-    "OdinSamText2Image": Text2ImageIntegrated,
+    "Text2Image": Text2ImageIntegrated,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "OdinSamText2Image": "文生图整合 (OdinSam)",
+    "Text2Image": "文生图整合 (OdinSam)",
 }
