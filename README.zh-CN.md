@@ -21,6 +21,9 @@
     <b>分类：</b> <code>OdinSam/Text2Image</code> ·
     <b>Registry：</b> <code>odinsam-text2image</code>
   </p>
+  <p>
+    <img src="docs/images/node.png" alt="文生图整合节点外观" width="420">
+  </p>
 </div>
 
 ## 功能

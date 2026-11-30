@@ -22,6 +22,9 @@
     <b>Category:</b> <code>OdinSam/Text2Image</code> ·
     <b>Registry:</b> <code>odinsam-text2image</code>
   </p>
+  <p>
+    <img src="docs/images/node.png" alt="Text2Image node" width="420">
+  </p>
 </div>
 
 ## Features

@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 .env
 *.zip
+
+# 发给 KIT 的交接/修改请求报告，仅本地使用，不入库
+docs/KIT-REQUEST*.md
+docs/HANDOFF*.md
