@@ -26,19 +26,33 @@
   </p>
 </div>
 
+## 按底模阅读
+
+总表只作索引。每套底模的接线、文生图、文加图和采样都写在单独的说明里。
+
+| 底模 | 中文 | English |
+| --- | --- | --- |
+| Qwen Image 一代 | [用法](docs/qwen-image.zh-CN.md) | [Guide](docs/qwen-image.md) |
+| Qwen Image 2.1 | [用法](docs/qwen-image-2.1.zh-CN.md) | [Guide](docs/qwen-image-2.1.md) |
+| Flux.1 Dev / Schnell | [用法](docs/flux-1.zh-CN.md) | [Guide](docs/flux-1.md) |
+| Flux 2 与 Flux 3 | [用法](docs/flux-2-and-3.zh-CN.md) | [Guide](docs/flux-2-and-3.md) |
+| Z-Image | [用法](docs/z-image.zh-CN.md) | [Guide](docs/z-image.md) |
+| Z-Image 像素空间 | [用法](docs/z-image-pixel.zh-CN.md) | [Guide](docs/z-image-pixel.md) |
+
 ## 功能
 
 | 能力 | 说明 |
 |------|------|
-| 内部 CLIP | `clip_name` + `clip_type`（对齐官方加载 CLIP） |
+| 内部 CLIP | 只选 CLIP 文件。CLIP 类型按底模支持表决定，`clip_type` 下拉不生效 |
 | 处理类型 | `文本`（默认）/ `Qwen视觉` / `Qwen2.1视觉` / `ZImage视觉` / `Flux视觉` |
 | 提示词 | 正向 / 负向；可外接字符串 |
 | 图像口 | `Qwen视觉` 只显示 `image`；`Qwen2.1视觉` 与 `Flux视觉` 显示三张图；`ZImage视觉` 再加 `CLIP_VISION`。需安装 OdinSamKit 才按类型显隐 |
-| Z-Image 文生图 | 处理类型`文本`。像素空间同一套文本编码，采样结果直接当图像，不经过 VAE。**AuraFlow 请外接**后再接入 `model` |
+| Z-Image 文生图 | 处理类型`文本`。像素空间同一套文本编码，采样结果直接当图像，不经过 VAE |
+| 不支持 | AuraFlow 不在支持表内。接进 `model` 会报不在支持列表，请用官方节点 |
 | Qwen Image 2.1 | 文生图：CLIP 文件用 Qwen3-VL-8B，处理类型「文本」。参考图用 `Qwen2.1视觉`，空 Latent 跟第一张图 |
 | Flux | Flux.1 要再选第二文本编码器（按权重识别，不看文件名）。Flux 2 / 3 仍是单个 CLIP。参考图用「Flux视觉」，最多三张，出图尺寸用面板宽高 |
 | 外接条件 | `positive_conditioning` / `negative_conditioning` 接上则跳过对应内部编码 |
-| 采样 | KSampler Advanced 同类参数；默认 4 步 / cfg 1 / euler / simple |
+| 采样 | 同类参数：步数、cfg、采样器、调度器。默认 4 步 / cfg 1 / euler / simple，只适合 Qwen 2.1 Turbo 这类。节点不会按底模改步数和 cfg。Qwen 一代通常要加步数并提高 cfg，负向提示词只在 cfg 大于 1 时才明显。Flux.1 Dev 通常要加步数，cfg 仍常为 1。Schnell 可以维持 4 步、cfg 1 |
 | Latent | 按底模支持表决定，不手选。Qwen 一代 / Z-Image / Flux.1 为 16 通道 ÷8；Qwen 2.1 为 64 通道 ÷16；Flux 2 / 3 为 128 通道 ÷16；Z-Image 像素空间为 3 通道、与画面同尺寸。下拉仍保留，避免旧工作流错位 |
 | 输出 | `图像` → 预览节点 |
 | OdinSamKit | 可选：分区折叠、中文标签、接线口显隐 |
@@ -75,11 +89,11 @@ git clone <OdinSamKit 地址> OdinSamKit
 ```text
 [加载 Diffusion 模型] → model
 [加载 VAE]           → vae
-节点内选择 CLIP 名称/类型，处理类型=文本，填写提示词
+节点内选择 CLIP 文件，处理类型=文本，填写提示词
 节点输出 图像 → [预览图像]
 ```
 
-Qwen Image 一代文生图请使用匹配的 UNet / VAE，`clip_type=qwen_image`，`latent_kind=sd3_qwen`。2.1 同样用 `clip_type=qwen_image`，但 CLIP 文件须是 Qwen3-VL-8B，`latent_kind=qwen_image_2_1`，并换 2.1 的 VAE。
+Qwen Image 一代请使用匹配的 UNet / VAE。2.1 的 CLIP 文件须是 Qwen3-VL-8B，并换 2.1 的 VAE。CLIP 类型和空 Latent 按底模决定，不用手选。
 
 ## 许可证
 

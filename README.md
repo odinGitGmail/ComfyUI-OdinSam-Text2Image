@@ -27,16 +27,30 @@
   </p>
 </div>
 
+## Guides by model
+
+The tables below are an index. Wiring, text-to-image, reference images, and sampling live in one page per model.
+
+| Model | English | 中文 |
+| --- | --- | --- |
+| Qwen Image gen1 | [Guide](docs/qwen-image.md) | [用法](docs/qwen-image.zh-CN.md) |
+| Qwen Image 2.1 | [Guide](docs/qwen-image-2.1.md) | [用法](docs/qwen-image-2.1.zh-CN.md) |
+| Flux.1 Dev / Schnell | [Guide](docs/flux-1.md) | [用法](docs/flux-1.zh-CN.md) |
+| Flux 2 and Flux 3 | [Guide](docs/flux-2-and-3.md) | [用法](docs/flux-2-and-3.zh-CN.md) |
+| Z-Image | [Guide](docs/z-image.md) | [用法](docs/z-image.zh-CN.md) |
+| Z-Image pixel space | [Guide](docs/z-image-pixel.md) | [用法](docs/z-image-pixel.zh-CN.md) |
+
 ## Features
 
-- Internal CLIP: `clip_name` + `clip_type`
+- Internal CLIP: pick the CLIP file only. Clip type follows the connected model; the `clip_type` dropdown is ignored
 - Process: `文本` (default) / `Qwen视觉` / `Qwen2.1视觉` / `ZImage视觉` / `Flux视觉`
 - Optional `image` / `image2` / `image3` / `image_encoder` (`CLIP_VISION`; used by Z-Image vision). `Flux视觉` uses up to three images
-- Z-Image T2I uses text. Pixel-space Z-Image uses the same text path and returns the sample as an image, without a VAE. **AuraFlow stays external**
+- Z-Image T2I uses text. Pixel-space Z-Image uses the same text path and returns the sample as an image, without a VAE
+- AuraFlow is not supported. Connecting it to `model` errors as outside the support table; use the official nodes
 - Qwen Image 2.1 T2I: a Qwen3-VL-8B file. `Qwen2.1视觉` sizes the empty latent from the first reference image
 - Flux.1 needs a second text encoder (roles come from weights, not filenames). Flux 2 / 3 stay single-file. `Flux视觉` attaches up to three VAE references; canvas size stays the panel width and height
 - Optional external `CONDITIONING` bypasses internal encode per side
-- KSampler-Advanced-like params (defaults: 4 steps, cfg 1, euler, simple)
+- Sampler params stay manual. Defaults are 4 steps, cfg 1, euler, simple, which fit Qwen Image 2.1 Turbo-class models only. The node does not change steps or cfg when the model changes. Qwen Image gen1 usually needs more steps and a higher cfg; the negative prompt only matters when cfg is above 1. Flux.1 Dev usually needs more steps while cfg often stays 1. Schnell can keep 4 steps and cfg 1
 - Latent follows the connected model via the support table (Qwen / Z-Image / Flux.1: 16-ch ÷8; Qwen Image 2.1: 64-ch ÷16; Flux 2 / 3: 128-ch ÷16; pixel-space Z-Image: 3-ch at full resolution). The old dropdown remains so saved workflows keep their widget order.
 - Output: `IMAGE`
 - Optional **OdinSamKit** UI: sections, labels, visibility

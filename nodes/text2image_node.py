@@ -116,7 +116,8 @@ class Text2ImageIntegrated:
         "空 Latent 的通道数、下采样和 CLIP 类型按底模支持表决定，这两个下拉不再生效。"
         "Qwen2.1视觉的出图尺寸跟第一张参考图，大约缩到 1024 边长。"
         "Flux.1 需要两个文本编码器（第二项只在这一家使用）。Flux视觉最多三张参考图，出图尺寸仍用面板宽高。"
-        "目前支持 Qwen Image、Qwen Image 2.1、Z-Image、Z-Image 像素空间、Flux.1、Flux 2、Flux 3。AuraFlow 请外接后接入 model。"
+        "目前支持 Qwen Image、Qwen Image 2.1、Z-Image、Z-Image 像素空间、Flux.1、Flux 2、Flux 3。不支持 AuraFlow，接进 model 会报不在支持列表，请用官方节点。"
+        "步数和 cfg 不会跟着底模改。默认 4 步、cfg 1 只适合 Qwen 2.1 Turbo 这类；Qwen 一代通常要加步数并提高 cfg，负向只在 cfg 大于 1 时才明显。Flux.1 Dev 通常要加步数，cfg 仍常为 1。Schnell 可维持 4 步、cfg 1。"
         "可选安装 OdinSamKit（最低>=0.2.0）获得分区折叠、中文标签与接线口显隐。"
         "外接正面/负面 CONDITIONING 时跳过对应内部编码。",
         _KIT_CONFIG,
