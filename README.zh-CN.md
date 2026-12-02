@@ -55,7 +55,7 @@
 | 采样 | 同类参数：步数、cfg、采样器、调度器。默认 4 步 / cfg 1 / euler / simple，只适合 Qwen 2.1 Turbo 这类。节点不会按底模改步数和 cfg。Qwen 一代通常要加步数并提高 cfg，负向提示词只在 cfg 大于 1 时才明显。Flux.1 Dev 通常要加步数，cfg 仍常为 1。Schnell 可以维持 4 步、cfg 1 |
 | Latent | 按底模支持表决定，不手选。Qwen 一代 / Z-Image / Flux.1 为 16 通道 ÷8；Qwen 2.1 为 64 通道 ÷16；Flux 2 / 3 为 128 通道 ÷16；Z-Image 像素空间为 3 通道、与画面同尺寸。下拉仍保留，避免旧工作流错位 |
 | 输出 | `图像` → 预览节点 |
-| OdinSamKit | 可选：分区折叠、中文标签、接线口显隐 |
+| OdinSamKit | 可选：中文标签、接线口显隐 |
 
 ## 与 OdinSamKit
 
@@ -67,7 +67,7 @@
 | 探测 | 浏览器控制台：`window.OdinSamKit.version` |
 | 关系 | **弱依赖 / 可选增强** |
 
-不要求跟到每一个 KIT 小版本。嵌入配置含 `labels`、分区（`CLIP` / `提示词` / `模型`）、以及非文本时显示图像相关口。
+不要求跟到每一个 KIT 小版本。嵌入配置含 `labels`，以及按处理类型显隐图像相关口（无分区标题，与 FormatPaths 风格一致）。
 
 ## 安装
 

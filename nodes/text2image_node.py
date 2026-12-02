@@ -1,4 +1,4 @@
-"""文生图整合节点：内部 CLIP + 文本/视觉编码 + 采样解码；OdinSamKit 可选增强 UI。"""
+"""文生图整合节点：内部 CLIP + 文本/视觉编码 + 采样解码；OdinSamKit 可选标签与显隐。"""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from ..sampling.pipeline import (
 )
 
 # ---------------------------------------------------------------------------
-# OdinSamKit 分区 / 显隐声明（无 KIT 时仅多一段 DESCRIPTION，不影响运行）
+# OdinSamKit 标签 / 显隐声明（无分区标题；无 KIT 时仅多一段 DESCRIPTION，不影响运行）
 # ---------------------------------------------------------------------------
 _KIT_CONFIG = {
     "version": 1,
@@ -63,43 +63,8 @@ _KIT_CONFIG = {
         "end_at_step": "结束步数",
         "return_with_leftover_noise": "返回剩余噪声",
     },
-    "sections": [
-        {
-            "id": "clip",
-            "title": "CLIP",
-            "widgets": ["clip_name", "clip_name2", "clip_type", "process_type"],
-            "inputs": ["image_encoder"],
-            "defaultCollapsed": False,
-        },
-        {
-            "id": "prompt",
-            "title": "提示词",
-            "widgets": ["positive", "negative"],
-            "inputs": ["image", "image2", "image3"],
-            "defaultCollapsed": False,
-        },
-        {
-            "id": "model",
-            "title": "模型",
-            "widgets": [
-                "latent_kind",
-                "width",
-                "height",
-                "batch_size",
-                "add_noise",
-                "seed",
-                "steps",
-                "cfg",
-                "sampler_name",
-                "scheduler",
-                "start_at_step",
-                "end_at_step",
-                "return_with_leftover_noise",
-            ],
-            "inputs": ["model", "vae", "positive_conditioning", "negative_conditioning"],
-            "defaultCollapsed": False,
-        },
-    ],
+    # 与 FormatPaths 统一：无分区标题，控件/口平铺；显隐只靠 visibility
+    "sections": [],
     "visibility": kit_visibility(),
 }
 
@@ -118,7 +83,7 @@ class Text2ImageIntegrated:
         "Flux.1 需要两个文本编码器（第二项只在这一家使用）。Flux视觉最多三张参考图，出图尺寸仍用面板宽高。"
         "目前支持 Qwen Image、Qwen Image 2.1、Z-Image、Z-Image 像素空间、Flux.1、Flux 2、Flux 3。不支持 AuraFlow，接进 model 会报不在支持列表，请用官方节点。"
         "步数和 cfg 不会跟着底模改。默认 4 步、cfg 1 只适合 Qwen 2.1 Turbo 这类；Qwen 一代通常要加步数并提高 cfg，负向只在 cfg 大于 1 时才明显。Flux.1 Dev 通常要加步数，cfg 仍常为 1。Schnell 可维持 4 步、cfg 1。"
-        "可选安装 OdinSamKit（最低>=0.2.0）获得分区折叠、中文标签与接线口显隐。"
+        "可选安装 OdinSamKit（最低>=0.2.0）获得中文标签与接线口显隐。"
         "外接正面/负面 CONDITIONING 时跳过对应内部编码。",
         _KIT_CONFIG,
     )

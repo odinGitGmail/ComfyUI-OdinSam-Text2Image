@@ -53,7 +53,7 @@ The tables below are an index. Wiring, text-to-image, reference images, and samp
 - Sampler params stay manual. Defaults are 4 steps, cfg 1, euler, simple, which fit Qwen Image 2.1 Turbo-class models only. The node does not change steps or cfg when the model changes. Qwen Image gen1 usually needs more steps and a higher cfg; the negative prompt only matters when cfg is above 1. Flux.1 Dev usually needs more steps while cfg often stays 1. Schnell can keep 4 steps and cfg 1
 - Latent follows the connected model via the support table (Qwen / Z-Image / Flux.1: 16-ch ÷8; Qwen Image 2.1: 64-ch ÷16; Flux 2 / 3: 128-ch ÷16; pixel-space Z-Image: 3-ch at full resolution). The old dropdown remains so saved workflows keep their widget order.
 - Output: `IMAGE`
-- Optional **OdinSamKit** UI: sections, labels, visibility
+- Optional **OdinSamKit** UI: labels, visibility
 
 ## OdinSamKit
 
@@ -65,7 +65,7 @@ The tables below are an index. Wiring, text-to-image, reference images, and samp
 | Check | Browser console: `window.OdinSamKit.version` |
 | Relationship | **Weak / optional enhancement** |
 
-Embedded config includes `labels`, sections (`CLIP` / `提示词` / `模型`), and visibility (image-related inputs when process type is not text). You do not need to bump the minimum for every kit patch.
+Embedded config includes `labels` and visibility (image-related inputs by process type; no section headers, same style as FormatPaths). You do not need to bump the minimum for every kit patch.
 
 ## Install
 
